@@ -1,0 +1,68 @@
+{
+  "name": "@luckylillia-dev/plugin-matrix-protocol",
+  "version": "0.1.0",
+  "description": "Matrix Client-Server 协议：用 Homeserver 与 Access Token 接入 Matrix，插件可在其上收发消息",
+  "author": "LuckyLilliaDev",
+  "type": "module",
+  "main": "lib/index.js",
+  "types": "lib/index.d.ts",
+  "files": [
+    "lib",
+    "webui",
+    "assets",
+    "README.md",
+    "LICENSE"
+  ],
+  "keywords": [
+    "luckylillia-plugin",
+    "matrix",
+    "protocol"
+  ],
+  "scripts": {
+    "build": "tsc -p .",
+    "dev": "tsc -p . --watch",
+    "check": "tsc -p . --noEmit",
+    "test": "vitest run",
+    "prepack": "npm run build"
+  },
+  "peerDependencies": {
+    "@luckylillia-dev/plugin-sdk": "^1.0.1"
+  },
+  "devDependencies": {
+    "@cordisjs/plugin-timer": "^1.1.4",
+    "@luckylillia-dev/plugin-sdk": "npm:@luckylillia/plugin-sdk@^1.0.1",
+    "@satorijs/element": "^3.2.0",
+    "@satorijs/protocol": "^1.7.0",
+    "@types/node": "^24.19.2",
+    "cordis": "4.0.0-rc.11",
+    "schemastery": "^3.18.0",
+    "typescript": "^7.0.2",
+    "vitest": "^4.1.11"
+  },
+  "llbot": {
+    "title": "Matrix",
+    "category": "protocol",
+    "icon": "assets/icon.svg",
+    "webui": "webui/index.js",
+    "description": "用 Homeserver 与 Access Token 接入 Matrix 机器人，插件和 Satori 客户端可在 Matrix 房间和私聊里收发消息",
+    "service": {
+      "required": [
+        "bots",
+        "http",
+        "webuiServer"
+      ]
+    }
+  },
+  "license": "GPL-2.0",
+  "engines": {
+    "node": ">=22.15"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/LuckyLilliaDev/lucky-lillia-plugin-matrix-protocol.git"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org"
+  }
+}
