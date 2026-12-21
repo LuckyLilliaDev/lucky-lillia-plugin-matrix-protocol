@@ -3,7 +3,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { h } from '@luckylillia-dev/plugin-sdk'
 import type { Http, NeutralResource } from '@luckylillia-dev/plugin-sdk'
-import type { MatrixApi } from './api.js'
+import { fetchHttpFile, type MatrixApi } from './api.js'
 import { localpartOf, matrixToUserUrl, parseMxcUri } from './ids.js'
 import type { Mentions, RoomMessageContent } from './types.js'
 
@@ -500,7 +500,7 @@ export class MessageEncoder {
     }
 
     if (/^(https?|data):/i.test(src)) {
-      const file = await this.host.http.file(src)
+      const file = await fetchHttpFile(this.host.http, src)
       const filename = explicitName || file.filename || defaultFilename(msgtype)
       const mimetype = explicitMime || file.type || inferMime(filename, msgtype)
       return { data: new Uint8Array(file.data), filename, mimetype }

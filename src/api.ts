@@ -1,6 +1,33 @@
 import { randomUUID } from 'node:crypto'
 import type { Http } from '@luckylillia-dev/plugin-sdk'
 import { parseMxcUri } from './ids.js'
+
+export interface FetchedFile {
+  data: ArrayBuffer
+  type: string
+  filename: string
+}
+
+export async function fetchHttpFile(http: Http, url: string, signal?: AbortSignal): Promise<FetchedFile> {
+  const response = await http(url, { method: 'GET', signal })
+  if (!response.ok) throw new Error(`HTTP ${response.status} ${response.statusText}`.trim())
+  const type = response.headers.get('content-type')?.split(';')[0]?.trim() || 'application/octet-stream'
+  let filename = ''
+  const cd = response.headers.get('content-disposition')
+  if (cd) {
+    const utf8 = /filename\*\s*=\s*UTF-8''([^;\s]+)/i.exec(cd)
+    const plain = /filename\s*=\s*"?([^";\r\n]+)"?/i.exec(cd)
+    filename = utf8 ? decodeURIComponent(utf8[1]) : (plain?.[1]?.trim() ?? '')
+  }
+  if (!filename && !url.startsWith('data:')) {
+    try {
+      const seg = new URL(url).pathname.split('/').pop() ?? ''
+      filename = decodeURIComponent(seg)
+    } catch {}
+  }
+  const data = await response.arrayBuffer()
+  return { data, type, filename }
+}
 import type {
   CreateRoomRequest,
   CreateRoomResponse,
@@ -137,18 +164,23 @@ export class MatrixApi {
       authorization: `Bearer ${this.accessToken}`,
       ...options.headers,
     }
-    const init: RequestInit = { method, headers, signal: options.signal }
+    let payload: unknown
     if (options.rawBody !== undefined) {
       if (options.contentType) headers['content-type'] = options.contentType
-      init.body = options.rawBody
+      payload = options.rawBody
     } else if (options.body !== undefined) {
       headers['content-type'] = options.contentType ?? 'application/json'
-      init.body = JSON.stringify(withoutUndefined(options.body as Record<string, unknown>))
+      payload = JSON.stringify(withoutUndefined(options.body as Record<string, unknown>))
     }
 
     let response: Response
     try {
-      response = await this.http.fetch(url, init)
+      response = await this.http(url, {
+        method,
+        headers,
+        ...(payload !== undefined ? { data: payload } : {}),
+        signal: options.signal,
+      })
     } catch (e) {
       throw this.redact(e)
     }
@@ -412,7 +444,7 @@ export class MatrixApi {
     const url = this.buildUrl(path)
     let response: Response
     try {
-      response = await this.http.fetch(url, {
+      response = await this.http(url, {
         method: 'GET',
         headers: { authorization: `Bearer ${this.accessToken}` },
         signal,

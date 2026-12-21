@@ -149,7 +149,7 @@ describe('Matrix protocol edge cases & resilience', () => {
     server.media.set('mxc://example.org/big', { data: big, contentType: 'application/octet-stream', filename: 'big.bin' })
     server.media.set('mxc://example.org/small', { data: small, contentType: 'text/plain', filename: 'ok.txt' })
 
-    const api = new MatrixApi(app.ctx.http, { homeserver: server.homeserver, accessToken: ACCESS_TOKEN })
+    const api = new MatrixApi(app.ctx.std.http, { homeserver: server.homeserver, accessToken: ACCESS_TOKEN })
     const warnings: string[] = []
     const dirFn = () => app.ctx.storage.dir('bot', botStorageKey(BOT_USER_ID))
     const store = new MediaStore(api, dirFn, 32, m => warnings.push(m))

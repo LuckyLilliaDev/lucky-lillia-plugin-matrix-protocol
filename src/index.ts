@@ -12,7 +12,7 @@ export { MatrixBot, MatrixError, type MatrixInternal }
 export type * as Matrix from './types.js'
 
 export const name = 'matrix'
-export const inject = ['bots', 'http', 'webuiServer']
+export const inject = ['bots', 'std:http', 'webuiServer']
 
 declare module '@luckylillia-dev/plugin-sdk' {
   interface PlatformInternals {
@@ -43,7 +43,7 @@ export async function apply(ctx: Context, config: Config) {
   }
 
   // Automatically uses the builtin「代理」plugin when enabled
-  const http = ctx.http.extend({ timeout: Math.max(MIN_HTTP_TIMEOUT, config.syncTimeout + 30_000) })
+  const http = ctx.std.http.extend({ timeout: Math.max(MIN_HTTP_TIMEOUT, config.syncTimeout + 30_000) })
   const api = new MatrixApi(http, { homeserver, accessToken })
 
   let initialUserId: string | undefined

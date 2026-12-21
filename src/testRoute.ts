@@ -106,7 +106,7 @@ async function handleApiRequest(registry: RouteRegistry, request: Request): Prom
   }
 
   // Uses ctx.http directly so the builtin「代理」plugin applies automatically when enabled
-  const http = primary.ctx.http.extend({ timeout: TEST_TIMEOUT })
+  const http = primary.ctx.std.http.extend({ timeout: TEST_TIMEOUT })
   const api = new MatrixApi(http, { homeserver: homeserverInput, accessToken })
   const started = Date.now()
   try {
